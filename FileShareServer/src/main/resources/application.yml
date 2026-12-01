@@ -1,0 +1,64 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: file-share-server
+  servlet:
+    multipart:
+      max-file-size: ${fileshare.file.max-size:2GB}
+      max-request-size: ${fileshare.file.max-size:2GB}
+  datasource:
+    url: jdbc:h2:file:./data/fileshare;MODE=MySQL;DATABASE_TO_UPPER=false
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+fileshare:
+  user:
+    trust-proxy-headers: false
+    online-timeout-seconds: 300
+  file:
+    storage-dir: ./data/uploads
+    max-size: 2GB
+    public-retention-minutes: 7200
+    private-retention-minutes: 21600
+    cleanup-interval-ms: 60000
+    cleanup-batch-size: 100
+    allowed-extensions:
+      - png
+      - jpg
+      - jpeg
+      - gif
+      - webp
+      - svg
+      - pdf
+      - doc
+      - docx
+      - txt
+      - md
+      - xls
+      - xlsx
+      - ppt
+      - pptx
+      - mp4
+      - mov
+      - avi
+      - mkv
+      - webm
+      - zip
+      - tar
+      - gz
+      - rar
+      - 7z
+      - bz2
+      - json
