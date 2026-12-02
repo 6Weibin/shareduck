@@ -8,7 +8,9 @@ import org.springframework.boot.test.context.SpringBootTest;
  *
  * @author by AI.Coding
  */
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:application-tests;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1"
+})
 class FileShareServerApplicationTests {
 
     /**

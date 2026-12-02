@@ -76,8 +76,9 @@ public class UserService {
      */
     public List<UserResponse> listOnlineUsers(HttpServletRequest request) {
         String currentIpAddress = resolveIp(request);
-        // 前端用户列表需要展示历史访问过的用户，状态由心跳是否超时决定。
-        return userRepository.findAllUsers().stream()
+        // 用户列表需要展示历史访问过的用户，但离线超过配置天数的用户自动移除，当前用户始终保留。
+        LocalDateTime activeSince = LocalDateTime.now().minusDays(userProperties.getOfflineRemovalDays());
+        return userRepository.findUsersSeenSince(activeSince, currentIpAddress).stream()
                 .map(record -> toResponse(record, currentIpAddress))
                 .collect(Collectors.toList());
     }

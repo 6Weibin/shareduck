@@ -51,7 +51,9 @@ http://服务器IP:8080/
 - `fileshare.file.max-size`：单个上传文件大小限制
 - `fileshare.file.allowed-extensions`：允许上传的文件扩展名
 - `fileshare.file.public-retention-minutes`：公开共享文件有效期，当前默认 `7200` 分钟
-- `fileshare.file.private-retention-minutes`：指定共享文件有效期，当前默认 `21600` 分钟
+- `fileshare.file.private-retention-minutes`：指定共享文件与文本消息有效期，当前默认 `21600` 分钟
+- `fileshare.user.offline-removal-days`：用户离线超过该天数后从用户列表移除，默认 `5` 天
+- `fileshare.user.trust-proxy-headers`：部署在 Nginx 等反向代理后必须置为 `true`；同时需把 `/ws` 的 Upgrade 请求转发到后端
 
 ## 数据与日志
 

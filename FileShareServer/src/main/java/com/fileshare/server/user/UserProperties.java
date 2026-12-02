@@ -23,6 +23,11 @@ public class UserProperties {
     private long onlineTimeoutSeconds = 300L;
 
     /**
+     * 用户离线多少天后从用户列表移除。
+     */
+    private long offlineRemovalDays = 5L;
+
+    /**
      * 返回是否信任代理 Header。
      *
      * @return true 表示信任代理 Header
@@ -56,5 +61,23 @@ public class UserProperties {
      */
     public void setOnlineTimeoutSeconds(long onlineTimeoutSeconds) {
         this.onlineTimeoutSeconds = onlineTimeoutSeconds;
+    }
+
+    /**
+     * 返回离线用户列表移除天数。
+     *
+     * @return 移除天数
+     */
+    public long getOfflineRemovalDays() {
+        return offlineRemovalDays;
+    }
+
+    /**
+     * 设置离线用户列表移除天数。
+     *
+     * @param offlineRemovalDays 移除天数
+     */
+    public void setOfflineRemovalDays(long offlineRemovalDays) {
+        this.offlineRemovalDays = offlineRemovalDays;
     }
 }

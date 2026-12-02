@@ -66,6 +66,7 @@ class FileRetentionCleanupServiceTests {
      */
     @BeforeEach
     void setUp() throws Exception {
+        jdbcTemplate.update("DELETE FROM fs_private_message");
         jdbcTemplate.update("DELETE FROM fs_private_share");
         jdbcTemplate.update("DELETE FROM fs_file");
         jdbcTemplate.update("DELETE FROM fs_user");
@@ -248,6 +249,25 @@ class FileRetentionCleanupServiceTests {
     }
 
     /**
+     * 验证过期文本消息会按私享保留期清理，新消息保留。
+     */
+    @Test
+    void cleanupExpiredPrivateMessagesShouldDeleteOnlyExpiredMessages() {
+        Long senderId = createUser("10.1.0.6");
+        Long receiverId = createUser("10.1.0.7");
+        insertMessage(senderId, receiverId, "old-message", LocalDateTime.now().minusMinutes(4));
+        insertMessage(senderId, receiverId, "fresh-message", LocalDateTime.now());
+
+        int cleaned = cleanupService.cleanupExpiredPrivateMessages(LocalDateTime.now());
+
+        assertThat(cleaned).isEqualTo(1);
+        Integer remaining = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM fs_private_message", Integer.class);
+        assertThat(remaining).isEqualTo(1);
+        String content = jdbcTemplate.queryForObject("SELECT content FROM fs_private_message", String.class);
+        assertThat(content).isEqualTo("fresh-message");
+    }
+
+    /**
      * 创建指定共享关系。
      *
      * @param fileId 文件 ID
@@ -259,6 +279,20 @@ class FileRetentionCleanupServiceTests {
         jdbcTemplate.update(
                 "INSERT INTO fs_private_share (file_id, sender_user_id, receiver_user_id, shared_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
                 fileId, senderId, receiverId, timestamp(now), timestamp(now), timestamp(now));
+    }
+
+    /**
+     * 插入测试文本消息。
+     *
+     * @param senderId 发送方 ID
+     * @param receiverId 接收方 ID
+     * @param content 消息正文
+     * @param sentAt 发送时间
+     */
+    private void insertMessage(Long senderId, Long receiverId, String content, LocalDateTime sentAt) {
+        jdbcTemplate.update(
+                "INSERT INTO fs_private_message (sender_user_id, receiver_user_id, content, receiver_read_at, sent_at, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?, ?)",
+                senderId, receiverId, content, timestamp(sentAt), timestamp(sentAt), timestamp(sentAt));
     }
 
     /**

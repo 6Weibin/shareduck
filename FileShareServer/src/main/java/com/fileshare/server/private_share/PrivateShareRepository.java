@@ -206,6 +206,8 @@ public class PrivateShareRepository {
         record.setPeerIpAddress(peerIpAddress(file, currentUserId));
         record.setLastSharedAt(file.getSharedAt());
         record.setLastFileName(file.getFileRecord().getOriginalName());
+        record.setLastMessageType(PrivateConversationMessageResponse.KIND_FILE);
+        record.setLastMessagePreview(file.getFileRecord().getOriginalName());
         record.setUnreadCount(countUnread(currentUserId, record.getPeerUserId()));
         return record;
     }

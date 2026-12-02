@@ -134,14 +134,19 @@ public class UserRepository {
     }
 
     /**
-     * 查询全部用户列表，按最近心跳和最近访问时间倒序排列。
+     * 查询最近活跃时间不早于阈值的用户，当前请求 IP 始终返回。
      *
+     * @param threshold 最近活跃时间阈值
+     * @param currentIpAddress 当前请求 IP
      * @return 用户记录列表
      */
-    public List<UserRecord> findAllUsers() {
+    public List<UserRecord> findUsersSeenSince(LocalDateTime threshold, String currentIpAddress) {
         return jdbcTemplate.query(
-                "SELECT * FROM fs_user ORDER BY COALESCE(last_heartbeat_at, last_seen_at, created_at) DESC, id DESC",
-                rowMapper);
+                "SELECT * FROM fs_user WHERE last_seen_at >= ? OR ip_address = ? "
+                        + "ORDER BY COALESCE(last_heartbeat_at, last_seen_at, created_at) DESC, id DESC",
+                rowMapper,
+                Timestamp.valueOf(threshold),
+                currentIpAddress);
     }
 
     /**

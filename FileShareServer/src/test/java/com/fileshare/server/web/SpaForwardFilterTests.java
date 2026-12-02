@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -16,7 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * @author by AI.Coding
  */
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:spa-filter-tests;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1"
+})
 @AutoConfigureMockMvc
 class SpaForwardFilterTests {
 
@@ -63,6 +67,17 @@ class SpaForwardFilterTests {
         mockMvc.perform(get("/users/online"))
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/index.html"));
+    }
+
+    /**
+     * 验证 WebSocket 握手路径不会被前端路由回退接管。
+     */
+    @Test
+    void websocketPathShouldNotForwardToIndex() {
+        SpaForwardFilter filter = new SpaForwardFilter();
+
+        assertThat(filter.shouldNotFilter(new MockHttpServletRequest("GET", "/ws/private-chat"))).isTrue();
+        assertThat(filter.shouldNotFilter(new MockHttpServletRequest("GET", "/ws"))).isTrue();
     }
 
     /**
