@@ -2,6 +2,8 @@ package com.fileshare.server.file;
 
 import java.time.LocalDateTime;
 
+import com.fileshare.server.preview.PreviewTypes;
+
 /**
  * 前端共享文件响应对象。
  *
@@ -37,8 +39,9 @@ public class SharedFileResponse {
         response.setUploadedAt(record.getUploadedAt());
         response.setDownloads(record.getDownloadCount());
         response.setDownloadUrl("/api/files/" + record.getId() + "/download");
-        // 图片和视频可直接复用下载地址做预览，其他文件不暴露预览地址。
-        response.setPreviewUrl(isPreviewable(record) ? response.getDownloadUrl() : null);
+        // 可预览类型的文档统一走预览接口，避免缩略图/在线预览污染下载次数。
+        response.setPreviewUrl(PreviewTypes.supports(record.getExtension())
+                ? "/api/files/" + record.getId() + "/preview" : null);
         return response;
     }
 
@@ -52,16 +55,6 @@ public class SharedFileResponse {
         return record.getUploaderDisplayName() == null || record.getUploaderDisplayName().trim().length() == 0
                 ? record.getUploaderIpAddress()
                 : record.getUploaderDisplayName();
-    }
-
-    /**
-     * 判断文件是否可用于前端预览。
-     *
-     * @param record 文件记录
-     * @return true 表示可预览
-     */
-    private static boolean isPreviewable(SharedFileRecord record) {
-        return "images".equals(record.getCategory()) || "videos".equals(record.getCategory());
     }
 
     /**

@@ -9,6 +9,8 @@ import java.util.zip.ZipOutputStream;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.fileshare.server.preview.DocumentPreviewService;
+import com.fileshare.server.preview.PreviewResponseFactory;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
@@ -36,14 +38,17 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 public class FileController {
 
     private final FileService fileService;
+    private final DocumentPreviewService documentPreviewService;
 
     /**
      * 创建共享文件接口控制器。
      *
      * @param fileService 共享文件业务服务
+     * @param documentPreviewService 文档预览服务
      */
-    public FileController(FileService fileService) {
+    public FileController(FileService fileService, DocumentPreviewService documentPreviewService) {
         this.fileService = fileService;
+        this.documentPreviewService = documentPreviewService;
     }
 
     /**
@@ -83,6 +88,19 @@ public class FileController {
                 .contentLength(downloadFile.getRecord().getSizeBytes())
                 .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition(downloadFile.getRecord().getOriginalName()))
                 .body(resource);
+    }
+
+    /**
+     * 在线预览共享文件，图片/视频/PDF 返回原文件，Markdown/TXT/Office 返回渲染后的 HTML。
+     *
+     * @param fileId 文件 ID
+     * @return 文件预览响应
+     */
+    @GetMapping("/{fileId}/preview")
+    public ResponseEntity<Resource> preview(@PathVariable Long fileId) {
+        DownloadFile previewFile = fileService.preparePreview(fileId);
+        return PreviewResponseFactory.build(
+                documentPreviewService.preview(previewFile.getRecord(), previewFile.getPath()));
     }
 
     /**

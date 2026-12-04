@@ -3,6 +3,7 @@ package com.fileshare.server.private_share;
 import java.time.LocalDateTime;
 
 import com.fileshare.server.file.SharedFileRecord;
+import com.fileshare.server.preview.PreviewTypes;
 
 /**
  * 点对点共享文件消息响应。
@@ -49,20 +50,11 @@ public class PrivateShareFileResponse {
         response.setSharedAt(record.getSharedAt());
         response.setDownloads(file.getDownloadCount());
         response.setDownloadUrl("/api/private-shares/files/" + record.getShareId() + "/download");
-        response.setPreviewUrl(isPreviewable(file) ? response.getDownloadUrl() : null);
+        response.setPreviewUrl(PreviewTypes.supports(file.getExtension())
+                ? "/api/private-shares/files/" + record.getShareId() + "/preview" : null);
         response.setMine(record.getSenderUserId().equals(currentUserId));
         response.setRead(record.getSenderUserId().equals(currentUserId) || record.getReceiverReadAt() != null);
         return response;
-    }
-
-    /**
-     * 判断文件是否可预览。
-     *
-     * @param record 文件记录
-     * @return true 表示可预览
-     */
-    private static boolean isPreviewable(SharedFileRecord record) {
-        return "images".equals(record.getCategory()) || "videos".equals(record.getCategory());
     }
 
     /**

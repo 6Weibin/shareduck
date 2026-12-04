@@ -15,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -23,6 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -44,7 +47,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.url=jdbc:h2:mem:file-controller-tests;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1",
         "fileshare.file.max-size=1KB",
         "fileshare.file.allowed-extensions[0]=txt",
-        "fileshare.file.allowed-extensions[1]=png"
+        "fileshare.file.allowed-extensions[1]=png",
+        "fileshare.file.allowed-extensions[2]=md"
 })
 @AutoConfigureMockMvc
 class FileControllerTests {
@@ -367,6 +371,30 @@ class FileControllerTests {
                         .contentType("application/json")
                         .content("{\"fileIds\":[" + fileId + ",999]}"))
                 .andExpect(status().isNotFound());
+    }
+
+    /**
+     * 验证 Markdown 文件预览返回渲染后的 HTML，且不增加下载次数。
+     *
+     * @throws Exception MockMvc 异常
+     */
+    @Test
+    void previewShouldRenderMarkdownHtmlWithoutIncrementingDownloads() throws Exception {
+        upload("readme.md", "text/markdown",
+                "# Hello\n\n<script>alert(1)</script>".getBytes(), "10.0.0.11")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.previewUrl").isNotEmpty());
+        Long fileId = jdbcTemplate.queryForObject("SELECT id FROM fs_file", Long.class);
+
+        mockMvc.perform(get("/api/files/{fileId}/preview", fileId))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
+                .andExpect(content().string(containsString("<h1>Hello</h1>")))
+                .andExpect(content().string(not(containsString("<script>"))))
+                .andExpect(header().string("Content-Security-Policy", containsString("sandbox")));
+
+        Long downloads = jdbcTemplate.queryForObject("SELECT download_count FROM fs_file WHERE id = ?", Long.class, fileId);
+        assertThat(downloads).isZero();
     }
 
     /**

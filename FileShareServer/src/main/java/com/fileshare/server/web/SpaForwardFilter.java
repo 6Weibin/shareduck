@@ -30,11 +30,13 @@ public class SpaForwardFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = getRequestPath(request);
 
-        // 只有浏览器页面 GET 请求需要回退，后端接口、Actuator、静态资源和首页交给原有处理链。
+        // 只有浏览器页面 GET 请求需要回退，后端接口、WebSocket、Actuator、静态资源和首页交给原有处理链。
         return !"GET".equalsIgnoreCase(request.getMethod())
                 || "/".equals(path)
                 || path.startsWith("/api/")
                 || "/api".equals(path)
+                || path.startsWith("/ws/")
+                || "/ws".equals(path)
                 || path.startsWith("/actuator/")
                 || "/actuator".equals(path)
                 || hasFileExtension(path);

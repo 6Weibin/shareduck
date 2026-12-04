@@ -159,6 +159,18 @@ public class FileService {
     }
 
     /**
+     * 准备公共文件在线预览，预览不计入下载次数。
+     *
+     * @param fileId 文件 ID
+     * @return 预览文件准备结果
+     */
+    public DownloadFile preparePreview(Long fileId) {
+        SharedFileRecord record = findExistingPublicFile(fileId);
+        Path path = fileStorageService.resolveReadablePath(record.getStorageName());
+        return new DownloadFile(record, path);
+    }
+
+    /**
      * 准备批量 zip 下载。
      *
      * @param fileIds 文件 ID 列表

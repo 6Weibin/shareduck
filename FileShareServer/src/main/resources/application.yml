@@ -27,6 +27,13 @@ fileshare:
   user:
     trust-proxy-headers: false
     online-timeout-seconds: 300
+    offline-removal-days: 5
+  preview:
+    office-max-bytes: 20971520
+    office-max-rows: 1000
+    office-max-columns: 50
+    office-max-slides: 100
+    text-max-bytes: 5242880
   file:
     storage-dir: ./data/uploads
     max-size: 2GB

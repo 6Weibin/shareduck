@@ -14,6 +14,8 @@ public class PrivateShareConversationResponse {
     private String peerIpAddress;
     private LocalDateTime lastSharedAt;
     private String lastFileName;
+    private String lastMessageType;
+    private String lastMessagePreview;
     private Long unreadCount;
 
     /**
@@ -29,6 +31,8 @@ public class PrivateShareConversationResponse {
         response.setPeerIpAddress(record.getPeerIpAddress());
         response.setLastSharedAt(record.getLastSharedAt());
         response.setLastFileName(record.getLastFileName());
+        response.setLastMessageType(record.getLastMessageType());
+        response.setLastMessagePreview(record.getLastMessagePreview());
         response.setUnreadCount(record.getUnreadCount());
         return response;
     }
@@ -121,6 +125,42 @@ public class PrivateShareConversationResponse {
      */
     public void setLastFileName(String lastFileName) {
         this.lastFileName = lastFileName;
+    }
+
+    /**
+     * 返回最近消息类型。
+     *
+     * @return file 或 text，无消息时返回 null
+     */
+    public String getLastMessageType() {
+        return lastMessageType;
+    }
+
+    /**
+     * 设置最近消息类型。
+     *
+     * @param lastMessageType 最近消息类型
+     */
+    public void setLastMessageType(String lastMessageType) {
+        this.lastMessageType = lastMessageType;
+    }
+
+    /**
+     * 返回最近消息预览。
+     *
+     * @return 文件名或文本消息摘要，无消息时返回 null
+     */
+    public String getLastMessagePreview() {
+        return lastMessagePreview;
+    }
+
+    /**
+     * 设置最近消息预览。
+     *
+     * @param lastMessagePreview 最近消息预览
+     */
+    public void setLastMessagePreview(String lastMessagePreview) {
+        this.lastMessagePreview = lastMessagePreview;
     }
 
     /**

@@ -203,4 +203,59 @@ class UserControllerTests {
                         }))
                 .andExpect(status().isBadRequest());
     }
+
+    /**
+     * 验证离线超过 5 天的用户从用户列表移除，未超阈值的用户保留。
+     *
+     * @throws Exception MockMvc 异常
+     */
+    @Test
+    void userListShouldHideUsersOfflineMoreThanFiveDays() throws Exception {
+        insertUser("192.168.1.30", LocalDateTime.now().minusDays(5).minusMinutes(1));
+        insertUser("192.168.1.31", LocalDateTime.now().minusDays(4));
+
+        mockMvc.perform(get("/api/users/online").with(request -> {
+                    request.setRemoteAddr("192.168.1.32");
+                    return request;
+                }))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].ipAddress").value("192.168.1.31"));
+    }
+
+    /**
+     * 验证当前请求用户即使长期未活跃也始终出现在用户列表。
+     *
+     * @throws Exception MockMvc 异常
+     */
+    @Test
+    void userListShouldAlwaysIncludeCurrentUser() throws Exception {
+        insertUser("192.168.1.33", LocalDateTime.now().minusDays(6));
+
+        mockMvc.perform(get("/api/users/online").with(request -> {
+                    request.setRemoteAddr("192.168.1.33");
+                    return request;
+                }))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].ipAddress").value("192.168.1.33"))
+                .andExpect(jsonPath("$[0].current").value(true));
+    }
+
+    /**
+     * 插入指定最近活跃时间的用户。
+     *
+     * @param ipAddress 用户 IP
+     * @param lastSeenAt 最近活跃时间
+     */
+    private void insertUser(String ipAddress, LocalDateTime lastSeenAt) {
+        jdbcTemplate.update(
+                "INSERT INTO fs_user (ip_address, first_seen_at, last_seen_at, last_heartbeat_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+                ipAddress,
+                Timestamp.valueOf(lastSeenAt),
+                Timestamp.valueOf(lastSeenAt),
+                Timestamp.valueOf(lastSeenAt),
+                Timestamp.valueOf(lastSeenAt),
+                Timestamp.valueOf(lastSeenAt));
+    }
 }

@@ -31,6 +31,19 @@ export default defineConfig({
     },
   },
 
+  // 开发模式下把 API 与 WebSocket 转发到本地后端，保持与一体化部署一致的同源路径。
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8080',
+      },
+      '/ws': {
+        target: 'ws://127.0.0.1:8080',
+        ws: true,
+      },
+    },
+  },
+
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })
