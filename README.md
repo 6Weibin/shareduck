@@ -16,7 +16,7 @@
 - 分类筛选（全部 / 图片 / 文档 / 视频 / 压缩包 / 其他）+ 文件名与上传者搜索
 - 桌面端「文件卡片」与移动端「文件列表」两套视图
 - 拖拽文件到「搓堆区」收集，一键打包为 zip 批量下载
-- 图片、视频支持在线预览（其余类型仅下载）
+- 在线预览：图片、视频、PDF 原生查看；Markdown 渲染标题/列表/表格/代码；TXT 纯文本；Word/Excel/PPT 提取内容展示
 - 上传者可删除自己上传的文件（他人文件不可删）
 
 ### 2. 聊天（点对点私享）
@@ -24,7 +24,7 @@
 - 右侧在线用户面板，**双击用户**即打开聊天窗口（移动端单击打开）
 - 通过 WebSocket 长连接实时收发文本与文件消息，发送方等待 `sent` 回执，接收方即时收到推送
 - 支持纯文本消息：Enter 发送、Shift+Enter 换行，文本与文件消息在同一时间线展示
-- 图片消息直接在气泡中显示缩略图，点击缩略图查看原图；文件支持下载，发送方可撤回自己发出的文件
+- 图片消息直接在气泡中显示缩略图，点击缩略图查看原图；文档消息可点击「预览」查看 Markdown/Word/Excel/PPT/PDF/TXT；发送方可撤回自己发出的文件
 - 未读数角标（文件与文本合计）与「已读」回执；新消息通过浮层提示
 - 断线自动重连，重连或打开会话时从数据库补拉历史消息
 - 私享文件与文本消息使用独立保留期限（默认 15 天），到期自动清理
@@ -61,6 +61,7 @@
 | 样式与组件 | Tailwind CSS 4.1.12、Radix UI（shadcn/ui 风格组件）、MUI 7.3.5、lucide-react |
 | 前端交互 | react-router 7、react-dnd 16（拖拽）、motion（动画）、sonner（提示）、原生 WebSocket |
 | 后端框架 | Spring Boot 2.7.18（Web / WebSocket / Validation / JDBC / Actuator），编译目标 Java 8 |
+| 文档预览 | CommonMark 0.21（Markdown）、Apache POI 5.2（Word/Excel/PPT 内容提取）、浏览器原生 PDF 查看 |
 | 数据库 | H2 文件库，`MODE=MySQL`，随应用启动执行 `schema.sql` |
 | 构建工具 | Maven；一体化构建使用 `frontend-maven-plugin` 1.15.0（内置 Node v20.19.0） |
 | 运行环境 | JDK 8 及以上（已在 JDK 17 验证） |
@@ -179,6 +180,11 @@ bin/stop.sh
 | `fileshare.file.cleanup-interval-ms` | `60000` | 清理任务间隔 |
 | `fileshare.file.cleanup-batch-size` | `100` | 单轮每类最大清理条数 |
 | `fileshare.file.allowed-extensions` | 见下 | 上传白名单 |
+| `fileshare.preview.office-max-bytes` | `20971520` | Office 文档在线预览大小上限（20 MB） |
+| `fileshare.preview.office-max-rows` | `1000` | Word 段落 / Excel 行最大展示数量 |
+| `fileshare.preview.office-max-columns` | `50` | Excel 最大展示列数 |
+| `fileshare.preview.office-max-slides` | `100` | PPT 最大展示页数 |
+| `fileshare.preview.text-max-bytes` | `5242880` | Markdown / TXT 预览大小上限（5 MB） |
 | `management.endpoints.web.exposure.include` | `health,info` | 暴露的 Actuator 端点 |
 
 **默认上传白名单**：`png`、`jpg`、`jpeg`、`gif`、`webp`、`svg`、`pdf`、`doc`、`docx`、`txt`、`md`、`xls`、`xlsx`、`ppt`、`pptx`、`mp4`、`mov`、`avi`、`mkv`、`webm`、`zip`、`tar`、`gz`、`rar`、`7z`、`bz2`、`json`
@@ -227,6 +233,7 @@ bin/stop.sh
 | POST | `/api/files` | 上传公开文件，`multipart/form-data`，字段名 `file` |
 | GET | `/api/files` | 公开文件列表（按上传时间倒序） |
 | GET | `/api/files/{fileId}/download` | 下载公开文件 |
+| GET | `/api/files/{fileId}/preview` | 公开文件在线预览（不增加下载次数） |
 | POST | `/api/files/batch-download` | 批量下载为 zip，body `{"fileIds": [1,2]}` |
 | DELETE | `/api/files/{fileId}` | 删除本人上传的公开文件，成功返回 204 |
 | GET | `/api/private-shares/conversations` | 私享会话列表（含最近文件/文本、未读数量） |
@@ -235,7 +242,7 @@ bin/stop.sh
 | GET | `/api/private-shares/conversations/{peerUserId}/files` | 与某人之间的私享文件消息（按时间正序） |
 | POST | `/api/private-shares/conversations/{peerUserId}/files` | 向某人发送文件，`multipart/form-data` |
 | GET | `/api/private-shares/files/{shareId}/download` | 下载私享文件（仅收发双方） |
-| GET | `/api/private-shares/files/{shareId}/preview` | 会话内图片/视频在线预览，不增加下载次数 |
+| GET | `/api/private-shares/files/{shareId}/preview` | 会话内文件在线预览（图片/视频/PDF/文档），不增加下载次数 |
 | POST | `/api/private-shares/conversations/{peerUserId}/read` | 标记该会话已读（文件+文本），返回剩余未读数 |
 | WS | `/ws/private-chat` | 实时聊天通道：上行 `send` / `read` / `ping`；下行 `connected` / `message` / `sent` / `read` / `error` / `pong` |
 | GET | `/actuator/health`、`/actuator/info` | Actuator 端点 |
@@ -284,6 +291,7 @@ bin/stop.sh
 5. **批量下载为请求内流式打包**：文件集合很大时请求耗时较长，且无明显进度反馈。
 6. **白名单外文件统一加 `.fsbk`**：下载后需手动去掉后缀才能按原格式打开，这是避免以可执行扩展名直接分发的折中策略。
 7. **反向代理需显式开启** `trust-proxy-headers`，并转发 `/ws` 的 WebSocket Upgrade 请求（Nginx 需配置 `proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`），否则身份识别或实时聊天失效。
+8. **Office 预览为内容提取**：Word/Excel/PPT 展示文本、表格与幻灯片文字，不还原原始排版、图片和图表；`.doc`/`.ppt` 老格式仅提取文本。Markdown 原始 HTML 会被丢弃以保证安全。
 
 ---
 

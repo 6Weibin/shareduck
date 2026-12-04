@@ -4,7 +4,7 @@ import {
   Download, Upload, Users, HardDrive,
   CheckCircle2, Clock, Layers, ChevronRight, X,
   Plus, Check, Play, ZoomIn, Pencil,
-  MoreVertical, Send, Bell, AlertCircle,
+  MoreVertical, Send, Bell, AlertCircle, Eye,
   Trash2,
 } from "lucide-react";
 
@@ -152,6 +152,23 @@ function guessCategory(n: string): Category {
   if (["mp4","mov","avi","mkv","webm"].includes(e)) return "videos";
   if (["zip","tar","gz","rar","7z","bz2"].includes(e)) return "archives";
   return "others";
+}
+
+const PREVIEWABLE_DOCUMENT_EXTENSIONS = new Set([
+  "pdf", "md", "markdown", "txt", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+]);
+const HTML_PREVIEW_EXTENSIONS = new Set([
+  "md", "markdown", "txt", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+]);
+
+function getFileExtension(name: string): string {
+  return name.split(".").pop()?.toLowerCase() ?? "";
+}
+
+function canPreviewFile(file: SharedFile): boolean {
+  if (!file.previewUrl) return false;
+  if (file.type === "images" || file.type === "videos") return true;
+  return PREVIEWABLE_DOCUMENT_EXTENSIONS.has(getFileExtension(file.name));
 }
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
@@ -607,8 +624,13 @@ function FileIcon({ type, accent, bg, size = 20 }: { type: Category; accent: str
 // ── Preview Modal ─────────────────────────────────────────────────────────────
 
 function PreviewModal({ file, onClose, onDownload }: { file: SharedFile; onClose: () => void; onDownload: (file: SharedFile) => void }) {
-  const isImage = file.type === "images";
-  const isVideo = file.type === "videos";
+  const extension = getFileExtension(file.name);
+  const isImage = file.type === "images" && !!file.previewUrl;
+  const isVideo = file.type === "videos" && !!file.previewUrl;
+  const isPdf = extension === "pdf" && !!file.previewUrl;
+  const isHtmlDocument = HTML_PREVIEW_EXTENSIONS.has(extension) && !!file.previewUrl;
+  const canRender = isImage || isVideo || isPdf || isHtmlDocument;
+  const isWide = isPdf || isHtmlDocument;
 
   // Close on Escape
   useEffect(() => {
@@ -624,7 +646,7 @@ function PreviewModal({ file, onClose, onDownload }: { file: SharedFile; onClose
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.5)]"
+        className={`relative w-full ${isWide ? "max-w-5xl" : "max-w-4xl"} max-h-[90vh] flex flex-col rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.5)]`}
         onClick={e => e.stopPropagation()}
         style={{ animation: "previewIn 0.22s cubic-bezier(.34,1.56,.64,1)" }}
       >
@@ -632,7 +654,7 @@ function PreviewModal({ file, onClose, onDownload }: { file: SharedFile; onClose
         <div className="flex items-center gap-3 px-5 py-3.5 bg-[#1a1d2e]/95 backdrop-blur-sm flex-shrink-0">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{ backgroundColor: file.bg, color: file.accent }}>
-            {isImage ? <Image size={16}/> : <Film size={16}/>}
+            {isImage ? <Image size={16}/> : isVideo ? <Film size={16}/> : <FileText size={16}/>}
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-sm font-semibold text-white truncate">{file.name}</div>
@@ -653,8 +675,10 @@ function PreviewModal({ file, onClose, onDownload }: { file: SharedFile; onClose
         </div>
 
         {/* Content */}
-        <div className="flex-1 bg-[#0d1017] flex items-center justify-center overflow-hidden min-h-0">
-          {isImage && file.previewUrl && (
+        <div className={isWide
+          ? "flex-1 min-h-0 bg-white overflow-hidden"
+          : "flex-1 bg-[#0d1017] flex items-center justify-center overflow-hidden min-h-0"}>
+          {isImage && (
             <img
               src={file.previewUrl}
               alt={file.name}
@@ -662,7 +686,7 @@ function PreviewModal({ file, onClose, onDownload }: { file: SharedFile; onClose
               style={{ display: "block" }}
             />
           )}
-          {isVideo && file.previewUrl && (
+          {isVideo && (
             <video
               src={file.previewUrl}
               controls
@@ -671,10 +695,31 @@ function PreviewModal({ file, onClose, onDownload }: { file: SharedFile; onClose
               style={{ display: "block", outline: "none" }}
             />
           )}
-          {!file.previewUrl && (
+          {isPdf && (
+            <iframe
+              src={file.previewUrl as string}
+              title={file.name}
+              className="border-0 w-full h-[78vh]"
+            />
+          )}
+          {isHtmlDocument && (
+            <iframe
+              src={file.previewUrl as string}
+              title={file.name}
+              sandbox=""
+              className="border-0 w-full h-[78vh] bg-white"
+            />
+          )}
+          {!canRender && (
             <div className="flex flex-col items-center gap-3 text-[#8890aa] py-20">
-              {isImage ? <Image size={48} className="opacity-20"/> : <Film size={48} className="opacity-20"/>}
-              <p className="text-sm">预览不可用</p>
+              <FileText size={48} className="opacity-20"/>
+              <p className="text-sm">{file.previewUrl ? "该格式暂不支持在线预览" : "预览不可用"}</p>
+              <button
+                onClick={() => onDownload(file)}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5b6af0] text-white text-xs font-semibold hover:bg-[#4a58e0]"
+              >
+                <Download size={13}/>下载查看
+              </button>
             </div>
           )}
         </div>
@@ -709,7 +754,8 @@ function DesktopFileCard({ file, canDelete, onDragStart, onDragEnd, onPreview, o
   const ext = file.name.split(".").pop()?.toUpperCase() ?? "FILE";
   const base = file.name.replace(/\.[^.]+$/, "");
   const [dragging, setDragging] = useState(false);
-  const canPreview = (file.type === "images" || file.type === "videos") && !!file.previewUrl;
+  const canPreview = canPreviewFile(file);
+  const showThumbnail = canPreview && (file.type === "images" || file.type === "videos");
 
   return (
     <div
@@ -721,7 +767,7 @@ function DesktopFileCard({ file, canDelete, onDragStart, onDragEnd, onPreview, o
           : "border-transparent shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] hover:border-[rgba(91,106,240,0.15)] cursor-grab"}`}
     >
       {/* Image/Video thumbnail area */}
-      {canPreview && (
+      {showThumbnail && (
         <div
           className="relative w-full h-32 flex-shrink-0 overflow-hidden bg-[#f0f2f7] cursor-pointer"
           onClick={() => onPreview(file)}
@@ -748,7 +794,7 @@ function DesktopFileCard({ file, canDelete, onDragStart, onDragEnd, onPreview, o
 
       <div className="p-4 flex flex-col gap-3 flex-1">
         {/* Icon + ext badge when no thumbnail */}
-        {!canPreview && (
+        {!showThumbnail && (
           <div className="flex items-start justify-between">
             <FileIcon type={file.type} accent={file.accent} bg={file.bg}/>
             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md tracking-wide"
@@ -768,6 +814,15 @@ function DesktopFileCard({ file, canDelete, onDragStart, onDragEnd, onPreview, o
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-[10px] text-[#b0b8cc]">{formatRel(file.uploadedAt)}</span>
+            {canPreview && !showThumbnail && (
+              <button
+                title="在线预览"
+                onClick={(e) => { e.stopPropagation(); onPreview(file); }}
+                className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#eef0fd] text-[#5b6af0]"
+              >
+                <Eye size={10}/>预览
+              </button>
+            )}
             <button onClick={(e) => { e.stopPropagation(); onDownload(file); }}
               className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white"
               style={{ backgroundColor: file.accent }}>
@@ -805,7 +860,7 @@ function MobileFileRow({ file, inBatch, canDelete, onToggleBatch, onPreview, onD
 }) {
   const ext = file.name.split(".").pop()?.toUpperCase() ?? "FILE";
   const base = file.name.replace(/\.[^.]+$/, "");
-  const canPreview = (file.type === "images" || file.type === "videos") && !!file.previewUrl;
+  const canPreview = canPreviewFile(file);
 
   return (
     <div className="flex items-center gap-3 px-4 py-3 bg-white border-b border-[#f4f5f8] transition-colors">
@@ -845,6 +900,12 @@ function MobileFileRow({ file, inBatch, canDelete, onToggleBatch, onPreview, onD
           className={`w-7 h-7 rounded-full flex items-center justify-center border-2 transition-all ${inBatch ? "border-[#5b6af0] bg-[#5b6af0]" : "border-[#dde1ee] bg-white"}`}>
           {inBatch ? <Check size={13} className="text-white"/> : <Plus size={13} className="text-[#8890aa]"/>}
         </button>
+        {canPreview && file.type !== "images" && file.type !== "videos" && (
+          <button onClick={() => onPreview(file)} title="在线预览"
+            className="w-7 h-7 rounded-full flex items-center justify-center bg-[#eef0fd] hover:bg-[#dfe3ff] transition-colors">
+            <Eye size={13} className="text-[#5b6af0]"/>
+          </button>
+        )}
         <button onClick={() => onDownload(file)}
           className="w-7 h-7 rounded-full flex items-center justify-center bg-[#f0f2f7] hover:bg-[#eef0fd] transition-colors">
           <Download size={13} className="text-[#5b6af0]"/>
@@ -1052,7 +1113,7 @@ function PrivateFileMessageBody({ message, onDownload, onPreview, onDelete }: {
   onDelete: (message: PrivateShareMessage) => void;
 }) {
   const isImage = message.type === "images" && !!message.previewUrl;
-  const canPreview = (message.type === "images" || message.type === "videos") && !!message.previewUrl;
+  const canPreview = !!message.previewUrl;
   return (
     <div className={`rounded-2xl border px-3 py-2.5 shadow-sm ${message.mine ? "border-[#dfe3ff] bg-[#eef0fd]" : "border-[#edf0f7] bg-white"}`}>
       {isImage && (

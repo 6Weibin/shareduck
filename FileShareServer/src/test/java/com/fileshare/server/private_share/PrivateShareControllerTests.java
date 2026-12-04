@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -20,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -38,7 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.url=jdbc:h2:mem:private-share-tests;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1",
         "fileshare.file.max-size=1KB",
         "fileshare.file.allowed-extensions[0]=txt",
-        "fileshare.file.allowed-extensions[1]=png"
+        "fileshare.file.allowed-extensions[1]=png",
+        "fileshare.file.allowed-extensions[2]=md"
 })
 @AutoConfigureMockMvc
 class PrivateShareControllerTests {
@@ -213,7 +216,33 @@ class PrivateShareControllerTests {
     }
 
     /**
-     * 验证发送者可以删除自己指定共享的文件。
+     * 验证 Markdown 文件预览返回渲染后的 HTML，且不增加下载次数。
+     *
+     * @throws Exception MockMvc 异常
+     */
+    @Test
+    void markdownPreviewShouldRenderHtmlWithoutIncrementingDownloads() throws Exception {
+        Long receiverId = createUser("10.0.0.2");
+        uploadPrivate(receiverId, "readme.md",
+                "# Hello\n\n<script>alert(1)</script>".getBytes(), "10.0.0.1")
+                .andExpect(status().isOk());
+        Long shareId = jdbcTemplate.queryForObject("SELECT id FROM fs_private_share", Long.class);
+        Long fileId = jdbcTemplate.queryForObject("SELECT file_id FROM fs_private_share WHERE id = ?", Long.class, shareId);
+
+        mockMvc.perform(get("/api/private-shares/files/{shareId}/preview", shareId)
+                        .with(request -> remote(request, "10.0.0.2")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
+                .andExpect(content().string(containsString("<h1>Hello</h1>")))
+                .andExpect(content().string(not(containsString("<script>"))))
+                .andExpect(header().string("Content-Security-Policy", containsString("sandbox")));
+
+        Long downloads = jdbcTemplate.queryForObject("SELECT download_count FROM fs_file WHERE id = ?", Long.class, fileId);
+        assertThat(downloads).isZero();
+    }
+
+    /**
+     * 验证发送者可以删除自己聊天中发送的文件。
      *
      * @throws Exception MockMvc 异常
      */

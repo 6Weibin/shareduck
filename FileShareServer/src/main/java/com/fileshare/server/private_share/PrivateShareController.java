@@ -8,6 +8,8 @@ import javax.servlet.http.HttpServletRequest;
 import com.fileshare.server.chat.PrivateChatNotifier;
 import com.fileshare.server.file.DownloadFile;
 import com.fileshare.server.file.SharedFileRecord;
+import com.fileshare.server.preview.DocumentPreviewService;
+import com.fileshare.server.preview.PreviewResponseFactory;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
@@ -34,17 +36,21 @@ public class PrivateShareController {
 
     private final PrivateShareService privateShareService;
     private final PrivateChatNotifier privateChatNotifier;
+    private final DocumentPreviewService documentPreviewService;
 
     /**
      * 创建点对点共享接口控制器。
      *
      * @param privateShareService 点对点共享业务服务
      * @param privateChatNotifier 聊天实时推送器
+     * @param documentPreviewService 文档预览服务
      */
     public PrivateShareController(PrivateShareService privateShareService,
-                                  PrivateChatNotifier privateChatNotifier) {
+                                  PrivateChatNotifier privateChatNotifier,
+                                  DocumentPreviewService documentPreviewService) {
         this.privateShareService = privateShareService;
         this.privateChatNotifier = privateChatNotifier;
+        this.documentPreviewService = documentPreviewService;
     }
 
     /**
@@ -147,13 +153,8 @@ public class PrivateShareController {
     @GetMapping("/files/{shareId}/preview")
     public ResponseEntity<Resource> preview(@PathVariable Long shareId, HttpServletRequest request) {
         DownloadFile previewFile = privateShareService.preparePreview(shareId, request);
-        FileSystemResource resource = new FileSystemResource(previewFile.getPath().toFile());
-        return ResponseEntity.ok()
-                .contentType(resolveMediaType(previewFile.getRecord()))
-                .contentLength(previewFile.getRecord().getSizeBytes())
-                .header(HttpHeaders.CONTENT_DISPOSITION, inlineContentDisposition(previewFile.getRecord().getOriginalName()))
-                .header(HttpHeaders.CACHE_CONTROL, "private, max-age=300")
-                .body(resource);
+        return PreviewResponseFactory.build(
+                documentPreviewService.preview(previewFile.getRecord(), previewFile.getPath()));
     }
 
     /**
@@ -193,19 +194,6 @@ public class PrivateShareController {
      */
     private String contentDisposition(String fileName) {
         return ContentDisposition.attachment()
-                .filename(fileName, StandardCharsets.UTF_8)
-                .build()
-                .toString();
-    }
-
-    /**
-     * 生成在线预览响应 Content-Disposition。
-     *
-     * @param fileName 文件名
-     * @return 响应头值
-     */
-    private String inlineContentDisposition(String fileName) {
-        return ContentDisposition.inline()
                 .filename(fileName, StandardCharsets.UTF_8)
                 .build()
                 .toString();
