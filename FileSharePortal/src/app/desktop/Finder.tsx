@@ -20,7 +20,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { downloadAdminUrl } from "../lib/adminApi";
+import { downloadAdminUrl, fetchAdminBlob } from "../lib/adminApi";
 import { triggerUrlDownload } from "../lib/api";
 import { CATEGORY_LABEL, formatBytes, formatRel, TYPE_ACCENT } from "../lib/format";
 import type { Category, OnlineUser, SharedFile, UploadTask } from "../lib/types";
@@ -82,6 +82,34 @@ interface ContextMenuState {
   x: number;
   y: number;
   file: SharedFile;
+}
+
+/**
+ * 管理端图片预览需要 token，先用 Blob 拉取再转成 object URL。
+ */
+function AdminThumb({ url, fallback }: { url: string; fallback: ReactNode }) {
+  const [src, setSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    setSrc(null);
+    fetchAdminBlob(url)
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setSrc(objectUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setSrc(null);
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [url]);
+
+  return src ? <img className="file-thumb-img" src={src} alt="" loading="lazy" /> : <>{fallback}</>;
 }
 
 export default function Finder({
@@ -240,18 +268,31 @@ export default function Finder({
   const renderThumb = (file: SharedFile) => {
     const Icon = file.type === "all" ? FileIconBase : CATEGORY_ICON[file.type as Exclude<Category, "all">];
     const gradient = CATEGORY_GRADIENT[(file.type === "all" ? "others" : file.type) as Exclude<Category, "all">];
-    const imagePreview = file.type === "images" && file.previewUrl && !file.adminFile;
+    const imagePreview = file.type === "images" && !!file.previewUrl;
     return (
       <div
         className="file-thumb"
+        title={imagePreview ? "点击查看原图" : undefined}
+        onClick={
+          imagePreview
+            ? (event) => {
+                event.stopPropagation();
+                onQuickLook(file);
+              }
+            : undefined
+        }
         style={
           imagePreview
-            ? { background: `${gradient[0]}` }
+            ? { background: `${gradient[0]}`, cursor: "pointer" }
             : { background: `linear-gradient(135deg,${gradient[0]},${gradient[1]})` }
         }
       >
         {imagePreview ? (
-          <img className="file-thumb-img" src={file.previewUrl ?? ""} alt="" loading="lazy" />
+          file.adminFile ? (
+            <AdminThumb url={file.previewUrl ?? ""} fallback={<Icon className="ic" />} />
+          ) : (
+            <img className="file-thumb-img" src={file.previewUrl ?? ""} alt="" loading="lazy" />
+          )
         ) : (
           <Icon className="ic" />
         )}

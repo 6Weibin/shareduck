@@ -135,9 +135,8 @@ export default function CommandBar({
         <kbd>⌘K</kbd>
       </label>
       <div className="toolbar-spacer" />
-      <button className="cmd-upload" onClick={onOpenUpload}>
-        <Upload className="ic" size={14} />
-        上传
+      <button className="cmd-upload" onClick={onOpenUpload} title="上传文件" aria-label="上传文件">
+        <Upload className="ic" size={15} />
       </button>
       <button
         className="cmd-icon"
@@ -162,7 +161,6 @@ export default function CommandBar({
           setMenuOpen(false);
         }}
       >
-        <span className="user-avatar">{userInitials}</span>
         <span className="user-name">{userName}</span>
       </button>
       <span className="cmd-clock">{clock}</span>

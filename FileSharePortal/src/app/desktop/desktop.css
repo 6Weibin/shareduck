@@ -180,8 +180,8 @@
   box-shadow:inset 0 -.5px 0 rgba(0,0,0,.2);
 }
 .cmd-upload{
-  height:30px;padding:0 12px;border-radius:8px;display:flex;align-items:center;gap:6px;
-  background:var(--accent);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;padding:0;
+  background:var(--accent);color:#fff;
   box-shadow:0 4px 12px rgba(0,122,255,.28),inset 0 .5px 0 rgba(255,255,255,.28);
   transition:background .12s,transform .12s;flex-shrink:0;text-shadow:none;
 }
@@ -193,7 +193,7 @@
 }
 .cmd-icon:hover{background:rgba(255,255,255,.14)}
 .cmd-user{
-  height:30px;display:flex;align-items:center;gap:7px;padding:0 9px 0 4px;
+  height:30px;display:flex;align-items:center;padding:0 12px;
   border-radius:999px;color:rgba(255,255,255,.94);font-size:11.5px;
   transition:background .12s;flex-shrink:0;
 }
@@ -570,12 +570,12 @@
   height:min(560px,calc(100vh - 200px));
 }
 .messages-body{display:flex;flex:1;min-height:0}
-.messages-sidebar{width:232px;display:flex;flex-direction:column;padding:8px}
+.messages-sidebar{width:232px;display:flex;flex-direction:column;padding:8px;overflow-x:hidden}
 .side-search{width:100%;height:27px;margin-bottom:6px}
-.conv-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:1px;min-height:0}
+.conv-list{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:1px;min-height:0}
 .conv-item{
   display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;
-  text-align:left;transition:background .1s;flex-shrink:0;
+  text-align:left;transition:background .1s;flex-shrink:0;min-width:0;overflow:hidden;
 }
 .conv-item:hover{background:var(--hover)}
 .conv-item.active{background:var(--selection);color:#fff}
@@ -585,8 +585,9 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
 }
 .conv-main{flex:1;min-width:0}
-.conv-name{font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
-.conv-preview{font-size:10.5px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-name{font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-name .online-dot{flex-shrink:0}
+.conv-preview{display:block;max-width:100%;font-size:10.5px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .conv-item.active .conv-preview{color:rgba(255,255,255,.72)}
 .conv-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
 .conv-time{font-size:9.5px;color:var(--text-3)}
@@ -1013,8 +1014,7 @@
   .global-search kbd{display:none}
   .cmd-upload{width:28px;height:28px;padding:0;justify-content:center;font-size:0;gap:0}
   .cmd-icon{width:28px;height:28px}
-  .cmd-user{padding:0 3px}
-  .cmd-user .user-name{display:none}
+  .cmd-user{padding:0 8px}
   .control-center{right:6px;width:calc(100vw - 12px)}
   .finder-window{left:5px!important;right:5px!important;top:56px!important;height:calc(100vh - 124px)!important}
   .finder-toolbar .nav-arrows,.finder-toolbar .segmented{display:none}
@@ -1198,7 +1198,7 @@
 .sd-desktop.role-guest [data-admin-only]{display:none!important}
 
 @media (max-width:900px){
-  .user-name{display:none}
+  .cmd-user{padding:0 10px}
 }
 @media (max-width:600px){
   .login-card{width:min(320px,calc(100vw - 32px));padding:0 6px}
