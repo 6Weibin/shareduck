@@ -205,14 +205,14 @@ class UserControllerTests {
     }
 
     /**
-     * 验证离线超过 5 天的用户从用户列表移除，未超阈值的用户保留。
+     * 验证离线超过 15 天的用户从用户列表移除，未超阈值的用户保留。
      *
      * @throws Exception MockMvc 异常
      */
     @Test
-    void userListShouldHideUsersOfflineMoreThanFiveDays() throws Exception {
-        insertUser("192.168.1.30", LocalDateTime.now().minusDays(5).minusMinutes(1));
-        insertUser("192.168.1.31", LocalDateTime.now().minusDays(4));
+    void userListShouldHideUsersOfflineMoreThanFifteenDays() throws Exception {
+        insertUser("192.168.1.30", LocalDateTime.now().minusDays(15).minusMinutes(1));
+        insertUser("192.168.1.31", LocalDateTime.now().minusDays(14));
 
         mockMvc.perform(get("/api/users/online").with(request -> {
                     request.setRemoteAddr("192.168.1.32");
@@ -230,7 +230,7 @@ class UserControllerTests {
      */
     @Test
     void userListShouldAlwaysIncludeCurrentUser() throws Exception {
-        insertUser("192.168.1.33", LocalDateTime.now().minusDays(6));
+        insertUser("192.168.1.33", LocalDateTime.now().minusDays(16));
 
         mockMvc.perform(get("/api/users/online").with(request -> {
                     request.setRemoteAddr("192.168.1.33");

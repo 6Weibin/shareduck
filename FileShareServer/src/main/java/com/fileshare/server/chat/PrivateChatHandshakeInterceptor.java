@@ -4,6 +4,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.fileshare.server.admin.BlacklistService;
 import com.fileshare.server.user.ClientIpResolver;
 import com.fileshare.server.user.UserRecord;
 import com.fileshare.server.user.UserService;
@@ -35,16 +36,20 @@ public class PrivateChatHandshakeInterceptor implements HandshakeInterceptor {
 
     private final ClientIpResolver clientIpResolver;
     private final UserService userService;
+    private final BlacklistService blacklistService;
 
     /**
      * 创建聊天握手拦截器。
      *
      * @param clientIpResolver 客户端 IP 解析器
      * @param userService 用户服务
+     * @param blacklistService 黑名单服务
      */
-    public PrivateChatHandshakeInterceptor(ClientIpResolver clientIpResolver, UserService userService) {
+    public PrivateChatHandshakeInterceptor(ClientIpResolver clientIpResolver, UserService userService,
+                                           BlacklistService blacklistService) {
         this.clientIpResolver = clientIpResolver;
         this.userService = userService;
+        this.blacklistService = blacklistService;
     }
 
     /**
@@ -68,6 +73,11 @@ public class PrivateChatHandshakeInterceptor implements HandshakeInterceptor {
             String ipAddress = clientIpResolver.resolve(servletRequest);
             if (!StringUtils.hasText(ipAddress)) {
                 response.setStatusCode(HttpStatus.BAD_REQUEST);
+                return false;
+            }
+            // 过滤器和握手阶段双重校验，避免升级请求绕过普通接口拦截。
+            if (blacklistService.isBlacklisted(ipAddress)) {
+                response.setStatusCode(HttpStatus.FORBIDDEN);
                 return false;
             }
             UserRecord user = userService.getOrCreateCurrentUserRecord(servletRequest);

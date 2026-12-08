@@ -154,24 +154,18 @@ class FileControllerTests {
     }
 
     /**
-     * 验证白名单外扩展名会追加 .fsbk 后允许上传。
+     * 验证白名单外扩展名直接拒绝上传。
      *
      * @throws Exception MockMvc 异常
      */
     @Test
-    void uploadShouldAppendFsbkForDisallowedExtension() throws Exception {
+    void uploadShouldRejectDisallowedExtension() throws Exception {
         upload("tool.pak", "application/octet-stream", "bad".getBytes(), "10.0.0.3")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("tool.pak.fsbk"))
-                .andExpect(jsonPath("$.type").value("others"));
+                .andExpect(status().isUnsupportedMediaType());
 
-        String storageName = jdbcTemplate.queryForObject(
-                "SELECT storage_name FROM fs_file WHERE original_name = ?", String.class, "tool.pak.fsbk");
-        String extension = jdbcTemplate.queryForObject(
-                "SELECT extension FROM fs_file WHERE original_name = ?", String.class, "tool.pak.fsbk");
-        assertThat(extension).isEqualTo("fsbk");
-        assertThat(storageName).endsWith(".fsbk");
-        assertThat(Files.exists(storageDir.resolve(storageName))).isTrue();
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM fs_file WHERE original_name = ?", Integer.class, "tool.pak");
+        assertThat(count).isZero();
     }
 
     /**

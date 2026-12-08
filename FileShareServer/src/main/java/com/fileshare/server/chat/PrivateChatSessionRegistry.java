@@ -131,6 +131,32 @@ public class PrivateChatSessionRegistry {
     }
 
     /**
+     * 关闭指定用户的全部连接，用于黑名单即时阻断。
+     *
+     * @param userId 用户 ID
+     * @return 关闭的连接数
+     */
+    public int closeUserSessions(Long userId) {
+        if (userId == null) {
+            return 0;
+        }
+        Map<String, WebSocketSession> sessions = userSessions.remove(userId);
+        if (sessions == null || sessions.isEmpty()) {
+            return 0;
+        }
+        int closed = 0;
+        for (WebSocketSession session : sessions.values()) {
+            try {
+                session.close(new CloseStatus(1008, "IP_BLACKLISTED"));
+            } catch (IOException ignored) {
+                // 连接已失效时无需二次处理。
+            }
+            closed++;
+        }
+        return closed;
+    }
+
+    /**
      * 静默关闭异常连接。
      *
      * @param session WebSocket 会话

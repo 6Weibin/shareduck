@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.fileshare.server.config.RuntimeSettings;
 import com.fileshare.server.private_share.PrivateShareRepository;
 import com.fileshare.server.user.UserRecord;
 import com.fileshare.server.user.UserService;
@@ -37,13 +38,13 @@ public class FileService {
     private static final String CATEGORY_VIDEOS = "videos";
     private static final String CATEGORY_ARCHIVES = "archives";
     private static final String CATEGORY_OTHERS = "others";
-    private static final String FALLBACK_EXTENSION = "fsbk";
 
     private final FileProperties fileProperties;
     private final FileRepository fileRepository;
     private final FileStorageService fileStorageService;
     private final PrivateShareRepository privateShareRepository;
     private final UserService userService;
+    private final RuntimeSettings runtimeSettings;
 
     /**
      * 创建共享文件业务服务。
@@ -53,15 +54,17 @@ public class FileService {
      * @param fileStorageService 文件存储服务
      * @param privateShareRepository 指定共享仓库
      * @param userService 用户业务服务
+     * @param runtimeSettings 运行时设置
      */
     public FileService(FileProperties fileProperties, FileRepository fileRepository,
                        FileStorageService fileStorageService, PrivateShareRepository privateShareRepository,
-                       UserService userService) {
+                       UserService userService, RuntimeSettings runtimeSettings) {
         this.fileProperties = fileProperties;
         this.fileRepository = fileRepository;
         this.fileStorageService = fileStorageService;
         this.privateShareRepository = privateShareRepository;
         this.userService = userService;
+        this.runtimeSettings = runtimeSettings;
     }
 
     /**
@@ -100,8 +103,9 @@ public class FileService {
         validateFilePresent(file);
         String originalName = normalizeOriginalName(file.getOriginalFilename());
         String uploadedExtension = resolveExtension(originalName);
-        String safeOriginalName = resolveSafeOriginalName(originalName, uploadedExtension);
-        String storageExtension = resolveStorageExtension(uploadedExtension);
+        validateExtension(uploadedExtension);
+        String safeOriginalName = originalName;
+        String storageExtension = uploadedExtension;
         validateSize(file.getSize());
 
         StoredFile storedFile = fileStorageService.save(file, storageExtension);
@@ -215,6 +219,44 @@ public class FileService {
     }
 
     /**
+     * 管理员跨上传者删除任意文件。
+     *
+     * @param fileId 文件 ID
+     */
+    @Transactional
+    public void deleteFileAsAdmin(Long fileId) {
+        SharedFileRecord record = findExistingFile(fileId);
+        fileStorageService.deleteIfExists(record.getStorageName());
+        privateShareRepository.deleteByFileId(record.getId());
+        fileRepository.deleteById(record.getId());
+    }
+
+    /**
+     * 管理员下载任意文件，不受公开/私享归属限制。
+     *
+     * @param fileId 文件 ID
+     * @return 下载准备结果
+     */
+    public DownloadFile prepareAdminDownload(Long fileId) {
+        SharedFileRecord record = findExistingFile(fileId);
+        Path path = fileStorageService.resolveReadablePath(record.getStorageName());
+        fileRepository.incrementDownloadCount(fileId);
+        return new DownloadFile(record, path);
+    }
+
+    /**
+     * 管理员预览任意文件，不增加下载次数。
+     *
+     * @param fileId 文件 ID
+     * @return 预览准备结果
+     */
+    public DownloadFile prepareAdminPreview(Long fileId) {
+        SharedFileRecord record = findExistingFile(fileId);
+        Path path = fileStorageService.resolveReadablePath(record.getStorageName());
+        return new DownloadFile(record, path);
+    }
+
+    /**
      * 校验上传文件存在。
      *
      * @param file 上传文件
@@ -254,46 +296,15 @@ public class FileService {
     }
 
     /**
-     * 按扩展名白名单解析最终展示文件名。
-     *
-     * @param originalName 原始文件全名
-     * @param extension 文件扩展名
-     * @return 最终展示文件名
-     */
-    private String resolveSafeOriginalName(String originalName, String extension) {
-        if (isAllowedExtension(extension)) {
-            return originalName;
-        }
-        // 白名单外文件允许传输，但追加 .fsbk，保留原全名并避免按原扩展名直接使用。
-        return originalName + "." + FALLBACK_EXTENSION;
-    }
-
-    /**
-     * 按扩展名白名单解析内部存储扩展名。
-     *
-     * @param extension 上传文件扩展名
-     * @return 内部存储扩展名
-     */
-    private String resolveStorageExtension(String extension) {
-        if (isAllowedExtension(extension)) {
-            return extension;
-        }
-        return FALLBACK_EXTENSION;
-    }
-
-    /**
-     * 判断文件扩展名是否在上传白名单内。
+     * 校验扩展名是否在运行时上传白名单内。
      *
      * @param extension 文件扩展名
-     * @return true 表示白名单内扩展名
      */
-    private boolean isAllowedExtension(String extension) {
-        for (String allowedExtension : fileProperties.getAllowedExtensions()) {
-            if (extension.equals(allowedExtension.toLowerCase(Locale.ENGLISH))) {
-                return true;
-            }
+    private void validateExtension(String extension) {
+        if (!runtimeSettings.isAllowedExtension(extension)) {
+            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                    "不支持的文件类型（." + extension + "），请联系管理员");
         }
-        return false;
     }
 
     /**

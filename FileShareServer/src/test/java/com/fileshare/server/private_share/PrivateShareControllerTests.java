@@ -303,21 +303,20 @@ class PrivateShareControllerTests {
     }
 
     /**
-     * 验证指定共享上传的白名单外扩展名会追加 .fsbk。
+     * 验证指定共享上传同样拒绝白名单外扩展名。
      *
      * @throws Exception MockMvc 异常
      */
     @Test
-    void privateUploadShouldAppendFsbkForDisallowedExtension() throws Exception {
+    void privateUploadShouldRejectDisallowedExtension() throws Exception {
         Long receiverId = createUser("10.0.0.2");
 
         uploadPrivate(receiverId, "tool.pak", "bad".getBytes(), "10.0.0.1")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("tool.pak.fsbk"));
+                .andExpect(status().isUnsupportedMediaType());
 
-        String extension = jdbcTemplate.queryForObject(
-                "SELECT extension FROM fs_file WHERE original_name = ?", String.class, "tool.pak.fsbk");
-        assertThat(extension).isEqualTo("fsbk");
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM fs_file WHERE original_name = ?", Integer.class, "tool.pak");
+        assertThat(count).isZero();
     }
 
     /**

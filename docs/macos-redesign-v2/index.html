@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShareDuck · Mac 风格完整产品版</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-active">
+
+<!-- ── SVG icon sprite ─────────────────────────────────────── -->
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+  <symbol id="i-duck" viewBox="0 0 24 24">
+    <path d="M3 14.4c0-3.4 2.8-6.2 6.2-6.2 2.4 0 4.4 1.3 5.5 3.2l3.9.7-3 1.9c-.7 2.7-3.1 4.6-6.1 4.6C5.9 18.6 3 16.4 3 14.4Z" fill="currentColor" stroke="none"/>
+    <circle cx="12.9" cy="10.4" r="1" fill="rgba(20,22,35,.62)" stroke="none"/>
+    <path d="M15.2 12.2l3.4-1.5-.4 2.5" fill="#f7b955" stroke="none"/>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9.4 9.4 0 0 1-3.8-.8L3 21l1.9-5.1A8.1 8.1 0 0 1 4 12.2 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 8a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9c0 .7.4 1.3 1 1.6H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="i-airdrop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5 5a10 10 0 0 0 0 14"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-brightness" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="i-control" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4"/><rect x="4" y="9" width="11" height="6" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-hard-drive" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 12h20"/><path d="M6 16h.01M10 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2.1Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19 8 5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
+  <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M12 11v5M9.5 13.5h5"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+</svg>
+
+<div class="wallpaper" aria-hidden="true"></div>
+<div class="desktop" id="desktop">
+
+  <!-- ── Menu bar ─────────────────────────────────────────── -->
+  <header class="menubar">
+    <div class="menubar-left">
+      <button class="menubar-item logo" data-menu="app" aria-label="ShareDuck 菜单">
+        <svg class="ic" width="17" height="17"><use href="#i-duck"/></svg>
+      </button>
+      <button class="menubar-item strong" data-menu="app">ShareDuck</button>
+      <button class="menubar-item" data-menu="file">文件</button>
+      <button class="menubar-item" data-menu="view">显示</button>
+      <button class="menubar-item" data-menu="window">窗口</button>
+      <button class="menubar-item" data-menu="help">帮助</button>
+    </div>
+    <div class="menubar-right">
+      <button class="menubar-icon" data-cc aria-label="Wi-Fi"><svg class="ic" width="16" height="16"><use href="#i-wifi"/></svg></button>
+      <button class="menubar-icon" data-cc aria-label="电池"><svg class="ic" width="18" height="18"><use href="#i-battery"/></svg></button>
+      <button class="menubar-icon" id="cc-btn" aria-label="控制中心"><svg class="ic" width="16" height="16"><use href="#i-control"/></svg></button>
+      <button class="menubar-icon" id="menu-search-btn" aria-label="搜索"><svg class="ic" width="15" height="15"><use href="#i-search"/></svg></button>
+      <button class="menubar-user" id="user-btn" title="当前身份">
+        <span class="user-avatar" id="user-avatar">管</span>
+        <span class="user-name" id="user-name">超级管理员</span>
+      </button>
+      <button class="menubar-clock" id="clock">12月4日 周五 09:41</button>
+    </div>
+  </header>
+
+  <div class="menu-dropdown hidden" id="menu-dropdown"></div>
+  <div class="user-menu hidden" id="user-menu"></div>
+
+  <!-- ── Control Center ───────────────────────────────────── -->
+  <div class="control-center hidden" id="control-center">
+    <div class="cc-grid">
+      <div class="cc-module cc-wide">
+        <div class="cc-row">
+          <span class="cc-ic cc-wifi"><svg class="ic" width="17" height="17"><use href="#i-wifi"/></svg></span>
+          <div class="cc-text"><b>Wi-Fi</b><small>ShareDuck-5G</small></div>
+          <button class="switch on" data-toggle="wifi" aria-label="Wi-Fi"></button>
+        </div>
+        <div class="cc-row">
+          <span class="cc-ic cc-bt"><svg class="ic" width="17" height="17"><use href="#i-bluetooth"/></svg></span>
+          <div class="cc-text"><b>蓝牙</b><small>已打开</small></div>
+          <button class="switch on" data-toggle="bluetooth" aria-label="蓝牙"></button>
+        </div>
+        <div class="cc-row">
+          <span class="cc-ic cc-air"><svg class="ic" width="17" height="17"><use href="#i-airdrop"/></svg></span>
+          <div class="cc-text"><b>隔空投送</b><small>仅限联系人</small></div>
+          <button class="switch" data-toggle="airdrop" aria-label="隔空投送"></button>
+        </div>
+      </div>
+      <div class="cc-module cc-theme">
+        <div class="cc-theme-head">
+          <span class="cc-ic cc-moon"><svg class="ic" width="17" height="17"><use href="#i-moon"/></svg></span>
+          <span>外观</span>
+        </div>
+        <button class="switch" data-toggle="theme" id="cc-theme-switch" aria-label="深色模式"></button>
+      </div>
+      <div class="cc-module cc-slider-module">
+        <div class="cc-slider-head"><svg class="ic" width="15" height="15"><use href="#i-brightness"/></svg><span>亮度</span></div>
+        <input type="range" min="20" max="100" value="86" class="cc-slider">
+      </div>
+      <div class="cc-module cc-slider-module">
+        <div class="cc-slider-head"><svg class="ic" width="15" height="15"><use href="#i-volume"/></svg><span>声音</span></div>
+        <input type="range" min="0" max="100" value="42" class="cc-slider">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Desktop icons ────────────────────────────────────── -->
+  <button class="desktop-icon" id="desktop-share" title="打开共享空间">
+    <span class="desktop-drive">
+      <svg class="ic" width="28" height="28"><use href="#i-hard-drive"/></svg>
+    </span>
+    <span>共享空间</span>
+  </button>
+  <div class="desktop-note">完整产品版 · ShareDuck</div>
+
+  <!-- ══════════════════ Finder / 文件共享 ══════════════════ -->
+  <section class="window finder-window" id="win-finder" data-app="finder">
+    <div class="window-toolbar finder-toolbar window-drag" data-drag-handle>
+      <div class="traffic-lights">
+        <button class="tl close" data-tl="close" aria-label="关闭"></button>
+        <button class="tl min" data-tl="min" aria-label="最小化"></button>
+        <button class="tl max" data-tl="max" aria-label="最大化"></button>
+      </div>
+      <div class="nav-arrows">
+        <button class="icon-btn" title="后退"><svg class="ic" width="16" height="16"><use href="#i-back"/></svg></button>
+        <button class="icon-btn" title="前进"><svg class="ic" width="16" height="16"><use href="#i-forward"/></svg></button>
+      </div>
+      <div class="finder-title-block">
+        <div class="finder-title" id="finder-title">全部文件</div>
+        <div class="finder-sub" id="finder-sub">ShareDuck · 共享空间</div>
+      </div>
+      <span class="admin-badge hidden" id="finder-admin-badge">管理员视图</span>
+      <div class="toolbar-spacer"></div>
+      <div class="segmented" id="view-toggle">
+        <button data-view="grid" class="active" title="图标视图"><svg class="ic" width="15" height="15"><use href="#i-grid"/></svg></button>
+        <button data-view="list" title="列表视图"><svg class="ic" width="15" height="15"><use href="#i-list"/></svg></button>
+      </div>
+      <label class="search-field">
+        <svg class="ic" width="14" height="14"><use href="#i-search"/></svg>
+        <input id="finder-search" placeholder="搜索文件" autocomplete="off">
+      </label>
+      <button class="icon-btn" id="finder-download" title="下载所选"><svg class="ic" width="16" height="16"><use href="#i-download"/></svg></button>
+      <button class="btn-accent" id="finder-upload"><svg class="ic" width="14" height="14"><use href="#i-upload"/></svg>上传</button>
+    </div>
+
+    <div class="finder-body">
+      <aside class="sidebar finder-sidebar">
+        <div class="sidebar-section">收藏夹</div>
+        <button class="sidebar-item active" data-cat="all">
+          <svg class="ic" width="16" height="16"><use href="#i-folder"/></svg><span>全部文件</span><span class="side-count" data-count-cat="all">12</span>
+        </button>
+        <button class="sidebar-item" data-cat="mine">
+          <svg class="ic" width="16" height="16"><use href="#i-user"/></svg><span>我的上传</span><span class="side-count" data-count-cat="mine">5</span>
+        </button>
+        <button class="sidebar-item" data-cat="recent">
+          <svg class="ic" width="16" height="16"><use href="#i-clock"/></svg><span>最近使用</span>
+        </button>
+        <div class="sidebar-section">分类</div>
+        <button class="sidebar-item" data-cat="images">
+          <svg class="ic" width="16" height="16"><use href="#i-image"/></svg><span>图片</span><span class="side-count" data-count-cat="images">2</span>
+        </button>
+        <button class="sidebar-item" data-cat="documents">
+          <svg class="ic" width="16" height="16"><use href="#i-file-text"/></svg><span>文档</span><span class="side-count" data-count-cat="documents">7</span>
+        </button>
+        <button class="sidebar-item" data-cat="videos">
+          <svg class="ic" width="16" height="16"><use href="#i-film"/></svg><span>视频</span><span class="side-count" data-count-cat="videos">1</span>
+        </button>
+        <button class="sidebar-item" data-cat="archives">
+          <svg class="ic" width="16" height="16"><use href="#i-archive"/></svg><span>压缩包</span><span class="side-count" data-count-cat="archives">1</span>
+        </button>
+        <button class="sidebar-item" data-cat="others">
+          <svg class="ic" width="16" height="16"><use href="#i-file"/></svg><span>其他</span><span class="side-count" data-count-cat="others">1</span>
+        </button>
+        <div class="sidebar-section">共享</div>
+        <button class="sidebar-item" data-cat="private">
+          <svg class="ic" width="16" height="16"><use href="#i-lock"/></svg><span id="private-label">私享给我</span><span class="side-count" data-count-cat="private">1</span>
+        </button>
+        <button class="sidebar-item" id="open-messages-side">
+          <svg class="ic" width="16" height="16"><use href="#i-chat"/></svg><span>私享会话</span><span class="side-badge">2</span>
+        </button>
+      </aside>
+
+      <main class="finder-content">
+        <div class="finder-pathbar">
+          <div class="finder-path"><span>共享空间</span><svg class="ic" width="12" height="12"><use href="#i-forward"/></svg><b id="finder-path">全部文件</b></div>
+          <span class="finder-count-text" id="finder-count">12 个项目</span>
+        </div>
+        <div class="finder-scroll" id="finder-scroll">
+          <div class="file-grid" id="finder-grid"></div>
+          <div class="file-list-wrap hidden" id="finder-list-wrap">
+            <table class="file-list">
+              <thead><tr><th>名称</th><th>大小</th><th>类型</th><th>上传者</th><th>修改日期</th><th>范围</th></tr></thead>
+              <tbody id="finder-list"></tbody>
+            </table>
+          </div>
+          <div class="finder-empty hidden" id="finder-empty">
+            <svg class="ic" width="42" height="42"><use href="#i-search"/></svg>
+            <h4>没有找到文件</h4>
+            <p>试试其他关键词，或切换到“全部文件”</p>
+          </div>
+        </div>
+        <footer class="finder-status">
+          <span id="finder-status-left">12 个项目，187 MB</span>
+          <span id="finder-status-right">在线 2 人</span>
+        </footer>
+      </main>
+    </div>
+
+    <!-- 上传 Sheet -->
+    <div class="sheet-backdrop hidden" id="upload-sheet">
+      <div class="sheet">
+        <div class="sheet-head">
+          <div>
+            <h3>上传文件</h3>
+            <p id="upload-desc">文件进入公开共享区，保留 5 天，上传者显示为“蒲维斌”。</p>
+          </div>
+          <button class="icon-btn" id="upload-close" aria-label="关闭"><svg class="ic" width="16" height="16"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="dropzone" id="upload-drop">
+          <div class="dz-icon"><svg class="ic" width="24" height="24"><use href="#i-upload"/></svg></div>
+          <b>拖拽文件到这里，或点击选择</b>
+          <small>单文件最大 2GB · 支持 .pdf .md .jpg .png .zip 等 27 种类型</small>
+          <input type="file" id="upload-input" multiple hidden>
+        </div>
+        <div class="upload-allowed" id="upload-allowed"></div>
+        <div class="upload-list" id="upload-list"></div>
+        <div class="sheet-actions">
+          <button class="btn-link" id="upload-demo">使用示例文件演示</button>
+          <div class="toolbar-spacer"></div>
+          <button class="btn-ghost" id="upload-cancel">取消</button>
+          <button class="btn-accent" id="upload-start" disabled>上传</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ Messages / 私享消息 ═══════════════ -->
+  <section class="window messages-window hidden" id="win-messages" data-app="messages">
+    <div class="window-toolbar window-drag" data-drag-handle>
+      <div class="traffic-lights">
+        <button class="tl close" data-tl="close" aria-label="关闭"></button>
+        <button class="tl min" data-tl="min" aria-label="最小化"></button>
+        <button class="tl max" data-tl="max" aria-label="最大化"></button>
+      </div>
+      <div class="window-title">私享消息</div>
+      <div class="toolbar-spacer"></div>
+      <button class="icon-btn" title="新消息" id="compose-btn"><svg class="ic" width="16" height="16"><use href="#i-plus"/></svg></button>
+      <button class="icon-btn" title="更多"><svg class="ic" width="16" height="16"><use href="#i-more"/></svg></button>
+    </div>
+    <div class="messages-body">
+      <aside class="sidebar messages-sidebar">
+        <label class="search-field side-search">
+          <svg class="ic" width="14" height="14"><use href="#i-search"/></svg>
+          <input id="msg-search" placeholder="搜索" autocomplete="off">
+        </label>
+        <div class="conv-list" id="conv-list"></div>
+        <div class="messages-side-foot">端到端仅限内网 · 已读回执已开启</div>
+      </aside>
+      <main class="chat">
+        <header class="chat-header" id="chat-header"></header>
+        <div class="chat-messages" id="chat-messages"></div>
+        <footer class="chat-input-bar">
+          <button class="round-btn" title="附件"><svg class="ic" width="16" height="16"><use href="#i-plus"/></svg></button>
+          <input class="chat-input" id="chat-input" placeholder="iMessage" autocomplete="off">
+          <button class="send-btn" id="chat-send" title="发送"><svg class="ic" width="15" height="15"><use href="#i-send"/></svg></button>
+        </footer>
+      </main>
+    </div>
+  </section>
+
+  <!-- ══════════════════ Activity Monitor / 服务监控 ═══════ -->
+  <section class="window activity-window hidden" id="win-activity" data-app="activity">
+    <div class="window-toolbar window-drag" data-drag-handle>
+      <div class="traffic-lights">
+        <button class="tl close" data-tl="close" aria-label="关闭"></button>
+        <button class="tl min" data-tl="min" aria-label="最小化"></button>
+        <button class="tl max" data-tl="max" aria-label="最大化"></button>
+      </div>
+      <div class="window-title">活动监视器</div>
+      <div class="toolbar-spacer"></div>
+      <div class="segmented am-tabs" id="activity-tabs">
+        <button data-tab="overview" class="active">概览</button>
+        <button data-tab="storage">存储</button>
+        <button data-tab="service">服务</button>
+      </div>
+      <span class="am-updated" id="activity-updated">刚刚更新</span>
+    </div>
+    <div class="activity-body" id="activity-content"></div>
+  </section>
+
+  <!-- ══════════════════ Settings / 管理控制台 ═════════════ -->
+  <section class="window settings-window hidden" id="win-settings" data-app="settings">
+    <div class="window-toolbar window-drag" data-drag-handle>
+      <div class="traffic-lights">
+        <button class="tl close" data-tl="close" aria-label="关闭"></button>
+        <button class="tl min" data-tl="min" aria-label="最小化"></button>
+        <button class="tl max" data-tl="max" aria-label="最大化"></button>
+      </div>
+      <div class="window-title">管理控制台</div>
+      <div class="toolbar-spacer"></div>
+      <button class="icon-btn" title="活动监视器" id="open-activity-top"><svg class="ic" width="16" height="16"><use href="#i-pulse"/></svg></button>
+    </div>
+    <div class="settings-body">
+      <aside class="sidebar settings-sidebar">
+        <div class="settings-profile">
+          <span class="settings-avatar">管</span>
+          <div><b>超级管理员</b><small>本机管理员</small></div>
+        </div>
+        <div class="sidebar-section">控制台</div>
+        <button class="sidebar-item active" data-pane="files">
+          <svg class="ic" width="16" height="16"><use href="#i-folder"/></svg><span>文件策略</span>
+        </button>
+        <button class="sidebar-item" data-pane="users">
+          <svg class="ic" width="16" height="16"><use href="#i-user"/></svg><span>用户与访问</span>
+        </button>
+        <button class="sidebar-item" data-pane="security">
+          <svg class="ic" width="16" height="16"><use href="#i-lock"/></svg><span>管理员安全</span>
+        </button>
+        <div class="sidebar-section">工具</div>
+        <button class="sidebar-item" id="open-activity-side">
+          <svg class="ic" width="16" height="16"><use href="#i-pulse"/></svg><span>活动监视器</span>
+        </button>
+      </aside>
+      <main class="settings-content" id="settings-content"></main>
+    </div>
+  </section>
+
+  <!-- ══════════════════ About ═════════════════════════════ -->
+  <section class="window about-window hidden" id="win-about" data-app="about">
+    <div class="window-toolbar window-drag" data-drag-handle>
+      <div class="traffic-lights">
+        <button class="tl close" data-tl="close" aria-label="关闭"></button>
+        <button class="tl min" data-tl="min" aria-label="最小化"></button>
+        <button class="tl max" data-tl="max" aria-label="最大化"></button>
+      </div>
+      <div class="window-title">关于本应用</div>
+      <div class="toolbar-spacer"></div>
+    </div>
+    <div class="about-body">
+      <div class="about-icon"><svg class="ic" width="46" height="46"><use href="#i-duck"/></svg></div>
+      <h2>ShareDuck</h2>
+      <p class="about-version">版本 1.0 · 完整产品版</p>
+      <p class="about-desc">不需要账号的内网文件共享。<br>拖进来，发出去，就这么简单。</p>
+      <div class="about-chips"><span>文件共享</span><span>私享消息</span><span>服务监控</span></div>
+      <div class="about-foot">© 2026 ShareDuck · 仅用于设计评审</div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ Quick Look ════════════════════════ -->
+  <section class="window quicklook-window hidden" id="win-quicklook" data-app="quicklook">
+    <div class="window-toolbar window-drag" data-drag-handle>
+      <div class="traffic-lights">
+        <button class="tl close" data-tl="close" aria-label="关闭"></button>
+        <button class="tl min" data-tl="min" aria-label="最小化"></button>
+        <button class="tl max" data-tl="max" aria-label="最大化"></button>
+      </div>
+      <div class="window-title" id="ql-title">快速查看</div>
+      <div class="toolbar-spacer"></div>
+      <button class="icon-btn" title="下载" id="ql-download"><svg class="ic" width="16" height="16"><use href="#i-download"/></svg></button>
+    </div>
+    <div id="quicklook-content"></div>
+  </section>
+
+  <!-- ── Dock ─────────────────────────────────────────────── -->
+  <nav class="dock" id="dock">
+    <button class="dock-item open" data-app="finder">
+      <span class="dock-icon icon-finder"><svg class="ic" width="26" height="26"><use href="#i-folder"/></svg></span>
+      <span class="dock-label">文件共享</span><span class="dock-dot"></span>
+    </button>
+    <button class="dock-item" data-app="messages">
+      <span class="dock-icon icon-messages"><svg class="ic" width="26" height="26"><use href="#i-chat"/></svg></span>
+      <span class="dock-label">私享消息</span><span class="dock-dot"></span>
+    </button>
+    <button class="dock-item" data-app="activity" data-admin-only>
+      <span class="dock-icon icon-activity"><svg class="ic" width="26" height="26"><use href="#i-pulse"/></svg></span>
+      <span class="dock-label">活动监视器</span><span class="dock-dot"></span>
+    </button>
+    <button class="dock-item" data-app="settings" data-admin-only>
+      <span class="dock-icon icon-settings"><svg class="ic" width="26" height="26"><use href="#i-gear"/></svg></span>
+      <span class="dock-label">管理控制台</span><span class="dock-dot"></span>
+    </button>
+    <div class="dock-sep"></div>
+    <button class="dock-item" data-app="trash">
+      <span class="dock-icon icon-trash"><svg class="ic" width="26" height="26"><use href="#i-trash"/></svg></span>
+      <span class="dock-label">废纸篓</span><span class="dock-dot"></span>
+    </button>
+  </nav>
+
+  <div class="notification-root" id="notification-root"></div>
+  <div class="context-menu hidden" id="context-menu"></div>
+</div>
+
+<!-- ── 管理员登录 / macOS 登录界面 ─────────────────────────── -->
+<div class="login-screen" id="login-screen">
+  <div class="login-top">
+    <div class="login-time" id="login-time">10:30</div>
+    <div class="login-date" id="login-date">12月4日 星期五</div>
+  </div>
+  <div class="login-center">
+    <div class="login-avatar" id="login-avatar">管</div>
+    <div class="login-name">超级管理员</div>
+    <div class="login-sub">ShareDuck 管理控制台</div>
+    <form class="login-form" id="login-form">
+      <input id="login-password" type="password" placeholder="输入密码" autocomplete="current-password" autofocus>
+      <button class="login-submit" type="submit" aria-label="登录">
+        <svg class="ic" width="16" height="16"><use href="#i-forward"/></svg>
+      </button>
+    </form>
+    <div class="login-error" id="login-error"></div>
+    <div class="login-hint" id="login-hint">演示密码 <b>admin123</b> · 仅管理员需要密码</div>
+  </div>
+  <div class="login-bottom">
+    <button class="login-guest" id="login-guest">以普通用户身份进入 <span>→</span></button>
+    <div class="login-note">演示用：普通用户实际访问 <b>/</b> 会直接进入桌面，无需登录</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

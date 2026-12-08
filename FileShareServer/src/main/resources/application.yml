@@ -1,5 +1,7 @@
 server:
   port: 8080
+  error:
+    include-message: always
 
 spring:
   application:
@@ -27,7 +29,14 @@ fileshare:
   user:
     trust-proxy-headers: false
     online-timeout-seconds: 300
-    offline-removal-days: 5
+    offline-removal-days: 15
+  admin:
+    initial-password: ${FILESHARE_ADMIN_PASSWORD:}
+    session-idle-minutes: 120
+    session-absolute-hours: 12
+    lockout-threshold: 5
+    lockout-window-minutes: 10
+    lockout-minutes: 15
   preview:
     office-max-bytes: 20971520
     office-max-rows: 1000

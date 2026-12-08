@@ -83,6 +83,31 @@ public class UserRepository {
     }
 
     /**
+     * 创建管理员系统用户，活跃时间置为很早，避免出现在普通用户列表。
+     *
+     * @param ipAddress 保留标识
+     * @param remarkName 展示名
+     * @param historicalAt 历史时间
+     * @return 系统用户记录
+     */
+    public UserRecord createSystemUser(String ipAddress, String remarkName, LocalDateTime historicalAt) {
+        try {
+            jdbcTemplate.update(
+                    "INSERT INTO fs_user (ip_address, remark_name, first_seen_at, last_seen_at, created_at, updated_at) "
+                            + "VALUES (?, ?, ?, ?, ?, ?)",
+                    ipAddress,
+                    remarkName,
+                    Timestamp.valueOf(historicalAt),
+                    Timestamp.valueOf(historicalAt),
+                    Timestamp.valueOf(historicalAt),
+                    Timestamp.valueOf(historicalAt));
+        } catch (DuplicateKeyException ignored) {
+            // 已存在时直接复用。
+        }
+        return findByIpAddress(ipAddress);
+    }
+
+    /**
      * 刷新最近访问时间。
      *
      * @param ipAddress IP 地址
@@ -134,6 +159,19 @@ public class UserRepository {
     }
 
     /**
+     * 将指定 IP 用户标记为离线。
+     *
+     * @param ipAddress IP 地址
+     * @param now 当前时间
+     */
+    public void markOffline(String ipAddress, LocalDateTime now) {
+        jdbcTemplate.update(
+                "UPDATE fs_user SET last_heartbeat_at = NULL, updated_at = ? WHERE ip_address = ?",
+                Timestamp.valueOf(now),
+                ipAddress);
+    }
+
+    /**
      * 查询最近活跃时间不早于阈值的用户，当前请求 IP 始终返回。
      *
      * @param threshold 最近活跃时间阈值
@@ -142,7 +180,7 @@ public class UserRepository {
      */
     public List<UserRecord> findUsersSeenSince(LocalDateTime threshold, String currentIpAddress) {
         return jdbcTemplate.query(
-                "SELECT * FROM fs_user WHERE last_seen_at >= ? OR ip_address = ? "
+                "SELECT * FROM fs_user WHERE ip_address <> '__admin__' AND (last_seen_at >= ? OR ip_address = ?) "
                         + "ORDER BY COALESCE(last_heartbeat_at, last_seen_at, created_at) DESC, id DESC",
                 rowMapper,
                 Timestamp.valueOf(threshold),

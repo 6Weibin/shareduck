@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.fileshare.server.config.RuntimeSettings;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -26,6 +27,7 @@ public class UserService {
     private final ClientIpResolver clientIpResolver;
     private final UserRepository userRepository;
     private final UserProperties userProperties;
+    private final RuntimeSettings runtimeSettings;
 
     /**
      * 创建 IP 用户业务服务。
@@ -33,11 +35,14 @@ public class UserService {
      * @param clientIpResolver IP 解析器
      * @param userRepository 用户仓库
      * @param userProperties 用户配置
+     * @param runtimeSettings 运行时设置
      */
-    public UserService(ClientIpResolver clientIpResolver, UserRepository userRepository, UserProperties userProperties) {
+    public UserService(ClientIpResolver clientIpResolver, UserRepository userRepository,
+                       UserProperties userProperties, RuntimeSettings runtimeSettings) {
         this.clientIpResolver = clientIpResolver;
         this.userRepository = userRepository;
         this.userProperties = userProperties;
+        this.runtimeSettings = runtimeSettings;
     }
 
     /**
@@ -77,7 +82,7 @@ public class UserService {
     public List<UserResponse> listOnlineUsers(HttpServletRequest request) {
         String currentIpAddress = resolveIp(request);
         // 用户列表需要展示历史访问过的用户，但离线超过配置天数的用户自动移除，当前用户始终保留。
-        LocalDateTime activeSince = LocalDateTime.now().minusDays(userProperties.getOfflineRemovalDays());
+        LocalDateTime activeSince = LocalDateTime.now().minusDays(runtimeSettings.getInactiveDays());
         return userRepository.findUsersSeenSince(activeSince, currentIpAddress).stream()
                 .map(record -> toResponse(record, currentIpAddress))
                 .collect(Collectors.toList());
