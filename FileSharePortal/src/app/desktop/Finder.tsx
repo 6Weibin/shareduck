@@ -87,7 +87,15 @@ interface ContextMenuState {
 /**
  * 管理端图片预览需要 token，先用 Blob 拉取再转成 object URL。
  */
-function AdminThumb({ url, fallback }: { url: string; fallback: ReactNode }) {
+function AdminThumb({
+  url,
+  fallback,
+  className = "file-thumb-img",
+}: {
+  url: string;
+  fallback: ReactNode;
+  className?: string;
+}) {
   const [src, setSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -109,7 +117,7 @@ function AdminThumb({ url, fallback }: { url: string; fallback: ReactNode }) {
     };
   }, [url]);
 
-  return src ? <img className="file-thumb-img" src={src} alt="" loading="lazy" /> : <>{fallback}</>;
+  return src ? <img className={className} src={src} alt="" loading="lazy" /> : <>{fallback}</>;
 }
 
 export default function Finder({
@@ -473,6 +481,7 @@ export default function Finder({
                     {visibleFiles.map((file) => {
                       const Icon = CATEGORY_ICON[(file.type === "all" ? "others" : file.type) as Exclude<Category, "all">];
                       const gradient = CATEGORY_GRADIENT[(file.type === "all" ? "others" : file.type) as Exclude<Category, "all">];
+                      const imagePreview = file.type === "images" && !!file.previewUrl;
                       return (
                         <tr
                           key={file.id}
@@ -489,9 +498,31 @@ export default function Finder({
                             <div className="name-cell">
                               <span
                                 className="mini-icon"
-                                style={{ background: `linear-gradient(135deg,${gradient[0]},${gradient[1]})` }}
+                                style={{
+                                  padding: imagePreview ? 0 : undefined,
+                                  background: imagePreview
+                                    ? gradient[0]
+                                    : `linear-gradient(135deg,${gradient[0]},${gradient[1]})`,
+                                }}
                               >
-                                <Icon className="ic" />
+                                {imagePreview ? (
+                                  file.adminFile ? (
+                                    <AdminThumb
+                                      url={file.previewUrl ?? ""}
+                                      className="mini-thumb-img"
+                                      fallback={<Icon className="ic" />}
+                                    />
+                                  ) : (
+                                    <img
+                                      className="mini-thumb-img"
+                                      src={file.previewUrl ?? ""}
+                                      alt=""
+                                      loading="lazy"
+                                    />
+                                  )
+                                ) : (
+                                  <Icon className="ic" />
+                                )}
                               </span>
                               <span>{file.name}</span>
                             </div>

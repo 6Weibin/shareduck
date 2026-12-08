@@ -1300,3 +1300,5 @@
 .blacklist-form{flex-wrap:wrap}
 .admin-login-screen{z-index:280}
 .ql-loading{font-size:11.5px;color:var(--text-3)}
+.mini-icon{overflow:hidden}
+.mini-thumb-img{display:block;width:100%;height:100%;object-fit:cover}
